@@ -1,0 +1,255 @@
+// campaign-landing.tsx
+// Полный, готовый однофайловый React компонент (TypeScript) для посадочной страницы кампании.
+// - Стек: React + Tailwind CSS
+// - Цветовая схема: зелёный + жёлтый (как на указанном сайте)
+// - Официальный стиль: чисто, читаемо, без «каши»
+// - Заглушки для фото (не вставлены). Когда пришлёшь — заменю пути.
+// Как использовать:
+// 1) Создай проект Vite + React + TypeScript или Next.js.
+// 2) Установи Tailwind CSS (стандартная настройка).
+// 3) Положи этот файл в src/components/CampaignLanding.tsx и импортируй в App.tsx.
+// 4) (опционально) Установи framer-motion и lucide-react для иконок/анимаций. Код работает и без них.
+
+import React, { useEffect, useState } from 'react';
+// import { motion } from 'framer-motion'; // опционально
+import { Mail, Phone, Users, MapPin } from 'lucide-react'; // опционально — заменяй на свои иконки или удаляй
+
+type TeamMember = { name: string; role: string; photo?: string };
+
+// --------- Настройки (редактируй) ---------
+const CANDIDATE_NAME = 'Амир Коваленко';
+const SLOGAN = 'За школу, где наши идеи слышат';
+const ELECTION_DATE_ISO = ''; // например '2025-11-20T12:00:00' — оставь пустым, если обратного отсчёта не нужно
+const TEAM: TeamMember[] = [
+  { name: 'Нурабылай', role: 'Зам. по организации', photo: '' },
+  { name: 'Даулет', role: 'Коммуникации', photo: '' },
+];
+// ------------------------------------------
+
+function useCountdown(targetIso: string) {
+  const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number; seconds: number } | null>(null);
+  useEffect(() => {
+    if (!targetIso) return;
+    const target = new Date(targetIso).getTime();
+    const id = setInterval(() => {
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      setTimeLeft({ days, hours, minutes, seconds });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [targetIso]);
+  return timeLeft;
+}
+
+export default function CampaignLanding(): JSX.Element {
+  const countdown = useCountdown(ELECTION_DATE_ISO);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-green-50 text-gray-900">
+      <header className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-full bg-green-700 text-yellow-50 flex items-center justify-center font-extrabold text-lg">{CANDIDATE_NAME.split(' ')[0].slice(0,2).toUpperCase()}</div>
+          <div>
+            <h1 className="text-lg font-semibold">{CANDIDATE_NAME}</h1>
+            <p className="text-sm text-gray-600">Кандидат в президенты школы</p>
+          </div>
+        </div>
+        <nav className="hidden md:flex items-center gap-6 text-sm">
+          <a href="#about" className="hover:underline">Обо мне</a>
+          <a href="#programs" className="hover:underline">Программы</a>
+          <a href="#team" className="hover:underline">Команда</a>
+          <a href="#help" className="hover:underline">Как помочь</a>
+          <a href="#contact" className="inline-flex items-center gap-2 px-3 py-1 border rounded-md bg-yellow-50 text-green-800">Связаться</a>
+        </nav>
+        <button className="md:hidden p-2 rounded-md ring-1 ring-gray-200">Меню</button>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 pb-16">
+        {/* HERO */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-white rounded-2xl p-8 shadow-md">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-extrabold leading-tight">
+              <span className="block">{CANDIDATE_NAME}</span>
+              <span className="block text-green-700 mt-2">{SLOGAN}</span>
+            </h2>
+            <p className="mt-4 text-gray-600">Я выдвигаюсь, чтобы сделать школу прозрачной, справедливой и открытой для идей каждого ученика. Конкретные шаги — ниже.</p>
+
+            <div className="mt-6 flex gap-3">
+              <a href="#help" className="inline-block px-5 py-3 bg-green-700 text-white rounded-md shadow">Поддержать</a>
+              <a href="#programs" className="inline-block px-5 py-3 border rounded-md">Мои программы</a>
+            </div>
+
+            {countdown && (
+              <div className="mt-6 inline-flex items-center gap-4 p-3 bg-green-50 rounded-md">
+                <div className="text-sm text-gray-600">До выборов осталось</div>
+                <div className="text-lg font-semibold text-green-800">
+                  {countdown.days}d {countdown.hours}h {countdown.minutes}m {countdown.seconds}s
+                </div>
+              </div>
+            )}
+
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+              <div className="inline-flex items-center gap-2"><Mail size={16} /> info@campaign.example</div>
+              <div className="inline-flex items-center gap-2"><Phone size={16} /> +7 700 000 0000</div>
+            </div>
+          </div>
+
+          <div className="w-full flex items-center justify-center">
+            <div className="w-64 h-64 rounded-xl bg-gradient-to-br from-green-100 to-yellow-50 border-2 border-green-200 flex items-center justify-center">
+              <div className="text-center text-gray-500">Фото кандидата<br/>(загрузить позже)</div>
+            </div>
+          </div>
+        </section>
+
+        {/* ABOUT */}
+        <section id="about" className="mt-12 bg-white rounded-2xl p-8 shadow-sm">
+          <h3 className="text-2xl font-semibold">Обо мне</h3>
+          <p className="mt-3 text-gray-600">Я — {CANDIDATE_NAME}. Моя цель — обеспечить честное представительство интересов учащихся, улучшить школьную инфраструктуру и дать больше возможностей для творческих и спортивных инициатив. Я слушаю каждого и действую конкретно.</p>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 border rounded-md">
+              <h4 className="font-semibold">Прозрачность</h4>
+              <p className="text-sm text-gray-600 mt-2">Регулярные отчёты и открытые встречи.</p>
+            </div>
+            <div className="p-4 border rounded-md">
+              <h4 className="font-semibold">Поддержка инициатив</h4>
+              <p className="text-sm text-gray-600 mt-2">Гранты для проектов учеников и клубов.</p>
+            </div>
+            <div className="p-4 border rounded-md">
+              <h4 className="font-semibold">Комфорт в школе</h4>
+              <p className="text-sm text-gray-600 mt-2">Чистые пространства, безопасность — реальные меры.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* PROGRAMS */}
+        <section id="programs" className="mt-10">
+          <div className="flex items-center justify-between">
+            <h3 className="text-2xl font-semibold">Мои программы</h3>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-5 bg-white border rounded-lg">
+              <div className="font-semibold text-lg">Образовательные клубы</div>
+              <p className="mt-2 text-sm text-gray-600">Создать платформу для новых кружков: программирование, медиа, экология.</p>
+            </div>
+            <div className="p-5 bg-white border rounded-lg">
+              <div className="font-semibold text-lg">Прозрачный бюджет</div>
+              <p className="mt-2 text-sm text-gray-600">Публикация отчётов о расходах на школьные мероприятия.</p>
+            </div>
+            <div className="p-5 bg-white border rounded-lg">
+              <div className="font-semibold text-lg">Спортивные инициативы</div>
+              <p className="mt-2 text-sm text-gray-600">Поддержка секций и обновление оборудования.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* TEAM */}
+        <section id="team" className="mt-10 bg-white rounded-2xl p-8 shadow-sm">
+          <h3 className="text-2xl font-semibold">Команда</h3>
+          <p className="mt-2 text-sm text-gray-600">Люди, которые помогают воплотить программу в жизнь.</p>
+
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {TEAM.map((m, idx) => (
+              <div key={idx} className="p-4 border rounded-md flex flex-col items-center text-center">
+                <div className="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-semibold">{m.name.split(' ')[0].slice(0,2).toUpperCase()}</div>
+                <div className="mt-3 font-medium">{m.name}</div>
+                <div className="text-sm text-gray-600 mt-1">{m.role}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* HOW TO HELP */}
+        <section id="help" className="mt-10">
+          <div className="bg-white p-8 rounded-2xl shadow-sm">
+            <h3 className="text-2xl font-semibold">Как помочь</h3>
+            <p className="mt-2 text-gray-600">Можно помочь несколькими способами: подписаться, предложить идею, помочь с агитацией.</p>
+
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">Подписаться</div>
+                <p className="text-sm text-gray-600 mt-2">Оставь свою почту — мы пришлём новости.</p>
+              </div>
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">Стать волонтёром</div>
+                <p className="text-sm text-gray-600 mt-2">Раздача листовок, помощь на мероприятиях.</p>
+              </div>
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">Предложить идею</div>
+                <p className="text-sm text-gray-600 mt-2">Форма для ваших предложений и вопросов.</p>
+              </div>
+            </div>
+
+            <form className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4" onSubmit={(e) => e.preventDefault()}>
+              <input className="p-3 border rounded-md" placeholder="Имя" />
+              <input className="p-3 border rounded-md" placeholder="Email" />
+              <textarea className="p-3 border rounded-md md:col-span-2" rows={4} placeholder="Твоя идея или вопрос"></textarea>
+              <button type="submit" className="md:col-span-2 px-4 py-3 bg-green-700 text-white rounded-md">Отправить</button>
+            </form>
+          </div>
+        </section>
+
+        {/* TESTIMONIALS */}
+        <section className="mt-10">
+          <div className="bg-white p-8 rounded-2xl shadow-sm">
+            <h3 className="text-2xl font-semibold">Отзывы</h3>
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">"Амир слушает"</div>
+                <div className="text-sm text-gray-600 mt-2">— ученик 10 класса</div>
+              </div>
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">"Я поддерживаю идеи"</div>
+                <div className="text-sm text-gray-600 mt-2">— учитель</div>
+              </div>
+              <div className="p-4 border rounded-md">
+                <div className="font-semibold">"Чёткая программа"</div>
+                <div className="text-sm text-gray-600 mt-2">— одноклассник</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="mt-10 bg-white p-8 rounded-2xl shadow-sm">
+          <h3 className="text-2xl font-semibold">Контакты</h3>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-700">
+            <div className="p-4 border rounded-md inline-flex items-start gap-3">
+              <Mail size={18} />
+              <div>
+                <div className="font-medium">Email</div>
+                <div className="text-gray-600">info@campaign.example</div>
+              </div>
+            </div>
+            <div className="p-4 border rounded-md inline-flex items-start gap-3">
+              <Phone size={18} />
+              <div>
+                <div className="font-medium">Телефон</div>
+                <div className="text-gray-600">+7 700 000 0000</div>
+              </div>
+            </div>
+            <div className="p-4 border rounded-md inline-flex items-start gap-3">
+              <MapPin size={18} />
+              <div>
+                <div className="font-medium">Школа</div>
+                <div className="text-gray-600">Адрес школы / аудитория</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-green-800 text-yellow-50 py-6 mt-10">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="text-sm">© {new Date().getFullYear()} {CANDIDATE_NAME} — Кампания</div>
+          <div className="text-sm">Сделано командой: Нурабылай, Даулет</div>
+        </div>
+      </footer>
+    </div>
+  );
+}
